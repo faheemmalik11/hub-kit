@@ -41,11 +41,25 @@ export interface LexofficeInvoiceLine {
   vatRate: number;
 }
 
+/**
+ * A payment term, as LexOffice wants it: the number of days AND the sentence printed on the
+ * invoice. LexOffice rejects the whole request with 406 when the label is missing, so the two
+ * travel together as one value rather than as two optional fields a caller could half-fill.
+ *
+ * The wording belongs to the Hub, not here: it is printed for the customer, in whatever language
+ * that Hub bills in.
+ */
+export interface LexofficePaymentTerm {
+  days: number;
+  /** e.g. "Zahlbar innerhalb von 7 Tagen ohne Abzug". Must not be empty. */
+  label: string;
+}
+
 export interface LexofficeDraftInvoice {
   contactId: string;
   voucherDate: string;
   lineItems: LexofficeInvoiceLine[];
-  paymentTermDays?: number | null;
+  paymentTerm?: LexofficePaymentTerm | null;
 }
 
 export interface LexofficeVoucherSummary {
@@ -213,9 +227,20 @@ function contactWithEditedFields(
   return next;
 }
 
-function paymentConditionsFor(paymentTermDays: number | null | undefined) {
-  if (paymentTermDays == null || !Number.isInteger(paymentTermDays) || paymentTermDays < 0) return {};
-  return { paymentConditions: { paymentTermDuration: paymentTermDays } };
+function paymentConditionsFor(term: LexofficePaymentTerm | null | undefined) {
+  if (term == null) return {};
+  if (!Number.isInteger(term.days) || term.days < 0) return {};
+  // LexOffice answers 406 "paymentConditions.paymentTermLabel darf nicht leer sein" when the
+  // duration arrives without its label, which fails the whole invoice rather than just the term.
+  // Sending neither is the safe answer: the invoice is created and LexOffice applies its own
+  // default term, which is what every caller got before terms existed here.
+  if (!term.label.trim()) return {};
+  return {
+    paymentConditions: {
+      paymentTermLabel: term.label.trim(),
+      paymentTermDuration: term.days,
+    },
+  };
 }
 
 function draftInvoiceBody(invoice: LexofficeDraftInvoice) {
@@ -232,7 +257,7 @@ function draftInvoiceBody(invoice: LexofficeDraftInvoice) {
     totalPrice: { currency: "EUR" },
     taxConditions: { taxType: "net" },
     shippingConditions: { shippingType: "service", shippingDate: toLexofficeDate(invoice.voucherDate) },
-    ...paymentConditionsFor(invoice.paymentTermDays),
+    ...paymentConditionsFor(invoice.paymentTerm),
   };
 }
 

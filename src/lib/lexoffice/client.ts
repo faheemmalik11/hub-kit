@@ -45,6 +45,7 @@ export interface LexofficeDraftInvoice {
   contactId: string;
   voucherDate: string;
   lineItems: LexofficeInvoiceLine[];
+  paymentTermDays?: number | null;
 }
 
 export interface LexofficeVoucherSummary {
@@ -212,6 +213,11 @@ function contactWithEditedFields(
   return next;
 }
 
+function paymentConditionsFor(paymentTermDays: number | null | undefined) {
+  if (paymentTermDays == null || !Number.isInteger(paymentTermDays) || paymentTermDays < 0) return {};
+  return { paymentConditions: { paymentTermDuration: paymentTermDays } };
+}
+
 function draftInvoiceBody(invoice: LexofficeDraftInvoice) {
   return {
     voucherDate: toLexofficeDate(invoice.voucherDate),
@@ -226,6 +232,7 @@ function draftInvoiceBody(invoice: LexofficeDraftInvoice) {
     totalPrice: { currency: "EUR" },
     taxConditions: { taxType: "net" },
     shippingConditions: { shippingType: "service", shippingDate: toLexofficeDate(invoice.voucherDate) },
+    ...paymentConditionsFor(invoice.paymentTermDays),
   };
 }
 

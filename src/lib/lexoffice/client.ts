@@ -94,6 +94,8 @@ export interface LexofficeClient {
   createContact(contact: LexofficeNewContact): Promise<{ id: string }>;
   updateContact(contactId: string, isCompany: boolean, fields: LexofficeContactFields): Promise<void>;
   getContactSummary(contactId: string): Promise<LexofficeContactSummary>;
+  /** Contacts whose name matches, for deciding whether one already exists before creating another. */
+  findContactsByName(name: string): Promise<LexofficeContactSummary[]>;
   createDraftInvoice(invoice: LexofficeDraftInvoice): Promise<{ id: string }>;
   listInvoices(status: LexofficeListableInvoiceStatus, page: number): Promise<LexofficeVoucherPage>;
   getLatestDunning(invoiceId: string): Promise<LexofficeDunning | null>;
@@ -106,6 +108,7 @@ export interface LexofficeClientOptions {
 }
 
 type LexofficeContactResource = Record<string, unknown> & {
+  id?: string;
   version?: number;
   company?: Record<string, unknown> & { name?: string };
   person?: Record<string, unknown> & { lastName?: string };
@@ -338,6 +341,25 @@ export function createLexofficeClient(options: LexofficeClientOptions): Lexoffic
         }
         throw error;
       }
+    },
+
+    async findContactsByName(name) {
+      // LexOffice's own filter, which matches on a substring and is not case sensitive. Narrowed
+      // to an exact name here, because "Netz" would otherwise bring back every Netz there is and
+      // a near-match is not evidence that it is the same customer.
+      const trimmed = name.trim();
+      if (!trimmed) return [];
+      const response = await request<{ content?: LexofficeContactResource[] }>(
+        `/contacts?name=${encodeURIComponent(trimmed)}`,
+      );
+      const folded = trimmed.toLowerCase();
+      return (response.content ?? [])
+        .map((contact) => ({
+          id: contact.id ?? "",
+          isCompany: !!contact.company,
+          name: contact.company?.name ?? contact.person?.lastName ?? null,
+        }))
+        .filter((contact) => contact.id && (contact.name ?? "").trim().toLowerCase() === folded);
     },
 
     async getContactSummary(contactId) {

@@ -9,3 +9,12 @@ coverage/
 .idea/
 .vscode/
 *.tgz
+
+# Claude dev tracking, local only, not pushed
+.dev/conversation/
+.dev/plans/
+.dev/daily-reports/
+.dev/history/
+
+# STATUS.md and OPEN-ITEMS.md (and their archives) stay tracked on purpose,
+# so a bad entry shows up as a normal diff instead of silently poisoning the next session.

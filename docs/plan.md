@@ -45,20 +45,10 @@ In each project (never in the kit):
 - Database changes ship as portable SQL files that check which columns exist before
   running, like the queue KPI migration already does.
 
-## Status (28.08.2026)
+## Status
 
-- Phase 1 built: `ui/` (26 primitives), notifications core, invoice queue, feedback
-  states, pagination, theme token contract plus the Stäy preset, `lib/` helpers.
-- Phase 2 built, ten pages with adapter interfaces and English default labels: Team,
-  Notifications, Processing Log, Trash, Customers (list + detail), Companies
-  (list + detail), Properties (list + detail), Exclusion Rules, VAT Rules, File Naming.
-  The `hub-kit sync` command works (smoke-tested) against `hub.config.mjs`.
-- Full package build passes: `npm run build` compiles clean, every page and adapter has
-  a `.d.ts`, zero German identifiers anywhere in `src/`.
-- Not started: overview/dashboard page (parked, not resumed without explicit instruction),
-  installing the kit into a project (waits on the kit repo having a remote), publishing to
-  GitHub Packages, the big Phase 3 pages (invoice list/detail, open items, bank
-  transactions).
+Current build status, kept up to date: `.dev/STATUS.md`. A plan file holds the stable shape of
+the work, not a dated snapshot of how far it has gotten.
 
 ## Phases
 
@@ -88,10 +78,6 @@ designed last, on a proven pattern.
 Remaining pages move over one by one. When a page lives in the kit, the copies in the
 projects are deleted. Porting by copy-paste ends.
 
-## Open decisions
+## Open questions
 
-1. Package scope name (`hub-kit` assumed) and which GitHub org hosts the repo.
-2. Handover story: a `hub-kit eject` command that copies the kit as plain files into a
-   project, for the day a client repo (Stäy) moves to the client's own GitHub.
-3. The three Hubs not audited yet (Eiffler, Mayestate, Living Immo) need the same route
-   diff as Stäy vs Immonetz before Phase 3 contracts are frozen.
+Tracked in `.dev/OPEN-ITEMS.md`, not duplicated here.

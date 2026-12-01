@@ -11,6 +11,20 @@ export interface LabelledSelectOption {
   value: string;
   label: string;
   disabled?: boolean;
+  /**
+   * A short pill after the label, for a state the label should not have to spell out in prose:
+   * "Deactivated", "Archived". Separate from `label` so the label stays the plain name, which is
+   * what a screen reader announces and what any caller matching on it still sees.
+   */
+  badge?: string;
+}
+
+function OptionBadge({ children }: { children: string }) {
+  return (
+    <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium leading-none text-muted-foreground">
+      {children}
+    </span>
+  );
 }
 
 /**
@@ -53,6 +67,7 @@ export function LabelledSelect({
   /** The trigger, to override the default height and minimum width. */
   triggerClassName?: string;
 }) {
+  const gewaehlt = options.find((option) => option.value === value) ?? null;
   const caption =
     labelPosition === "hidden" ? null : (
       <span className="whitespace-nowrap text-sm text-muted-foreground">{label}</span>
@@ -70,12 +85,25 @@ export function LabelledSelect({
           className={cn("h-9 w-auto min-w-[9rem] gap-1.5", triggerClassName)}
           aria-label={label}
         >
-          <SelectValue placeholder={placeholder ?? label} />
+          {/* The trigger renders the selected option itself rather than through SelectValue, so a
+              badge shows on the closed picker too. Without it the pill appears only once the list
+              is open, which is the one moment it is least needed. */}
+          {gewaehlt ? (
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="min-w-0 truncate">{gewaehlt.label}</span>
+              {gewaehlt.badge && <OptionBadge>{gewaehlt.badge}</OptionBadge>}
+            </span>
+          ) : (
+            <SelectValue placeholder={placeholder ?? label} />
+          )}
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
-              {option.label}
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="min-w-0 truncate">{option.label}</span>
+                {option.badge && <OptionBadge>{option.badge}</OptionBadge>}
+              </span>
             </SelectItem>
           ))}
         </SelectContent>

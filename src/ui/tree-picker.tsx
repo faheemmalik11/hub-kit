@@ -169,7 +169,18 @@ export function TreePicker({
           className="h-9 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
       </div>
-      <div className="max-h-72 overflow-y-auto p-1">
+      <div
+        className="max-h-72 overflow-y-auto p-1"
+        onWheel={(event) => {
+          // Inside a Sheet/Dialog, react-remove-scroll locks <body> and isolates wheel scrolling
+          // to the locked container's own subtree. This popover portals to document.body, outside
+          // that subtree, so the mouse wheel never reached it even though the list genuinely has
+          // room to scroll (dragging the scrollbar still worked, since that never goes through a
+          // wheel event). Scrolling this element by hand is what actually reaches it regardless.
+          event.currentTarget.scrollTop += event.deltaY;
+          event.stopPropagation();
+        }}
+      >
           {/* Always offered, not only once something is picked: "no folder" is a choice somebody
               can see and take, rather than a state reached by clicking the chosen row again. */}
           {!multi && noneText && (

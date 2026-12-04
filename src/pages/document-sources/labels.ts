@@ -30,6 +30,10 @@ export interface DocumentSourcesLabels {
   runNowReadingFolders?: (names: string) => string;
   /** The dropped-folders warning chip. Absent labels hide it as surely as an absent count. */
   configHealthDroppedFolders?: (count: number, sinceLabel?: string | null) => string;
+  /** Opens above the list of names, when at least one is known. */
+  configHealthDroppedFoldersTitle?: string;
+  /** How many of the droppedFolderCount have no known name yet, e.g. "3 more, name unknown". */
+  configHealthDroppedFoldersUnnamed?: (count: number) => string;
   /** What a run without picked folders reads; falls back to `runNowDialog.defaultRun`. */
   runNowReadingUsual?: string;
   /** The dialog a channel with folders opens. Absent labels fall back to these English ones. */
@@ -108,6 +112,9 @@ export const englishDocumentSourcesLabels: DocumentSourcesLabels = {
     const base = `${folders} stopped being read`;
     return sinceLabel ? `${base}, since ${sinceLabel}` : base;
   },
+  configHealthDroppedFoldersTitle: "No longer read automatically",
+  configHealthDroppedFoldersUnnamed: (count) =>
+    count === 1 ? "1 more, name unknown" : `${count} more, name unknown`,
   runNowDialog: {
     title: (sourceName) => `Run ${sourceName} now`,
     description: "Read new documents now instead of waiting for the next scheduled run.",

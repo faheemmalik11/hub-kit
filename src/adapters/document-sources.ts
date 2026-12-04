@@ -142,6 +142,12 @@ export interface DocumentSource {
   configHealth?: {
     droppedFolderCount: number;
     oldestDroppedSince?: string | null;
+    /**
+     * Whichever of the dropped folders a name is known for — may be fewer than
+     * droppedFolderCount, since a name is only ever resolved once the channel notices the drop.
+     * Absent or empty keeps the chip plain text instead of something to open.
+     */
+    droppedFolderNames?: string[];
   };
   runs?: SourceRun[];
   /** Live state of a run somebody asked for. Absent where the hub has not wired `askForARun`. */

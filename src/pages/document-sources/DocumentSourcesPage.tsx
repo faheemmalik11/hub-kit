@@ -21,6 +21,7 @@ import type {
 } from "../../adapters/document-sources";
 import { Button } from "../../ui/button";
 import { ErrorState } from "../../components/feedback/query-states";
+import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
 import { Skeleton } from "../../ui/skeleton";
 import { cn } from "../../lib/class-names";
 import { SourceIconBadge, StatusChip } from "./source-visuals";
@@ -277,6 +278,56 @@ function withoutTrailingDots(text: string): string {
 }
 
 /** What a run somebody asked for is doing. Nothing at all until somebody asks. */
+function ConfigHealthChip({
+  configHealth,
+  labels,
+}: {
+  configHealth: NonNullable<DocumentSource["configHealth"]>;
+  labels: DocumentSourcesLabels;
+}) {
+  const text = labels.configHealthDroppedFolders!(
+    configHealth.droppedFolderCount,
+    configHealth.oldestDroppedSince,
+  );
+  const names = configHealth.droppedFolderNames ?? [];
+  const chipClassName =
+    "max-w-full truncate rounded-md border border-danger/30 bg-danger-soft px-1.5 py-0.5 text-xs text-danger";
+
+  // No name resolved yet for any of them — still a plain chip, nothing to open onto an empty list.
+  if (names.length === 0) {
+    return <span className={chipClassName}>{text}</span>;
+  }
+
+  const unnamedCount = configHealth.droppedFolderCount - names.length;
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button type="button" className={cn(chipClassName, "cursor-pointer hover:bg-danger-soft/80")}>
+          {text}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-64 p-3">
+        {labels.configHealthDroppedFoldersTitle && (
+          <p className="mb-2 text-sm font-medium">{labels.configHealthDroppedFoldersTitle}</p>
+        )}
+        <ul className="space-y-1 text-sm text-muted-foreground">
+          {names.map((name) => (
+            <li key={name} className="truncate">
+              {name}
+            </li>
+          ))}
+        </ul>
+        {unnamedCount > 0 && labels.configHealthDroppedFoldersUnnamed && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            {labels.configHealthDroppedFoldersUnnamed(unnamedCount)}
+          </p>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function RunRequestLine({
   request,
   labels,
@@ -488,12 +539,7 @@ function SourceRow({
           source.configHealth.droppedFolderCount > 0 &&
           labels.configHealthDroppedFolders && (
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="max-w-full truncate rounded-md border border-danger/30 bg-danger-soft px-1.5 py-0.5 text-xs text-danger">
-                {labels.configHealthDroppedFolders(
-                  source.configHealth.droppedFolderCount,
-                  source.configHealth.oldestDroppedSince,
-                )}
-              </span>
+              <ConfigHealthChip configHealth={source.configHealth} labels={labels} />
             </div>
           )}
         <RunRequestLine request={source.runRequest} labels={labels} />

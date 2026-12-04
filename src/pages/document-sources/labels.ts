@@ -28,6 +28,8 @@ export interface DocumentSourcesLabels {
   runNowFailed?: string;
   /** Which folders a run reads or read, shown under the card: "Reading Pleo, Archiv 2025". */
   runNowReadingFolders?: (names: string) => string;
+  /** The dropped-folders warning chip. Absent labels hide it as surely as an absent count. */
+  configHealthDroppedFolders?: (count: number, sinceLabel?: string | null) => string;
   /** What a run without picked folders reads; falls back to `runNowDialog.defaultRun`. */
   runNowReadingUsual?: string;
   /** The dialog a channel with folders opens. Absent labels fall back to these English ones. */
@@ -101,6 +103,11 @@ export const englishDocumentSourcesLabels: DocumentSourcesLabels = {
     count === 1 ? "1 new document" : `${count} new documents`,
   runNowFailed: "Could not run",
   runNowReadingFolders: (names) => `Folders: ${names}`,
+  configHealthDroppedFolders: (count, sinceLabel) => {
+    const folders = count === 1 ? "1 folder" : `${count} folders`;
+    const base = `${folders} stopped being read`;
+    return sinceLabel ? `${base}, since ${sinceLabel}` : base;
+  },
   runNowDialog: {
     title: (sourceName) => `Run ${sourceName} now`,
     description: "Read new documents now instead of waiting for the next scheduled run.",

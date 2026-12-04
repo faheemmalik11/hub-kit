@@ -484,6 +484,18 @@ function SourceRow({
             )}
           </div>
         )}
+        {source.configHealth &&
+          source.configHealth.droppedFolderCount > 0 &&
+          labels.configHealthDroppedFolders && (
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="max-w-full truncate rounded-md border border-danger/30 bg-danger-soft px-1.5 py-0.5 text-xs text-danger">
+                {labels.configHealthDroppedFolders(
+                  source.configHealth.droppedFolderCount,
+                  source.configHealth.oldestDroppedSince,
+                )}
+              </span>
+            </div>
+          )}
         <RunRequestLine request={source.runRequest} labels={labels} />
       </div>
       <div className="flex shrink-0 items-center justify-end gap-2">

@@ -20,12 +20,15 @@ export interface FilterField {
 export interface FilterFieldsGroupProps {
   fields: FilterField[];
   onApply(values: Record<string, string | undefined>): void;
+  /** Called by Apply, not by Reset, when every field in the draft is cleared. */
   onReset(): void;
   anyValue: string;
   labels?: FilterGroupLabels;
   leading?: ReactNode;
   trailing?: ReactNode;
   className?: string;
+  /** Discard button only renders when this is passed. */
+  onDiscard?(): void;
 }
 
 function draftFromFields(fields: FilterField[]): Record<string, string | undefined> {
@@ -43,6 +46,7 @@ export function FilterFieldsGroup({
   leading,
   trailing,
   className,
+  onDiscard,
 }: FilterFieldsGroupProps) {
   const [draft, setDraft] = useState(() => draftFromFields(fields));
   const appliedKey = JSON.stringify(draftFromFields(fields));
@@ -55,6 +59,8 @@ export function FilterFieldsGroup({
   const anythingSet =
     fields.some((field) => field.value !== undefined) ||
     Object.values(draft).some((value) => value !== undefined);
+  const draftFullyCleared =
+    fields.length > 0 && fields.every((field) => draft[field.key] === undefined);
 
   return (
     <div className={className}>
@@ -79,20 +85,39 @@ export function FilterFieldsGroup({
         ))}
         {trailing}
       </div>
-      <div className="mt-4 flex items-center justify-end gap-2 border-t border-border pt-3">
+      <div className="mt-4 flex items-center gap-2 border-t border-border pt-3">
         <Button
           type="button"
           variant="ghost"
           size="sm"
           disabled={!anythingSet}
-          onClick={() => {
-            setDraft(draftFromFields(fields.map((field) => ({ ...field, value: undefined }))));
-            onReset();
-          }}
+          onClick={() =>
+            setDraft(draftFromFields(fields.map((field) => ({ ...field, value: undefined }))))
+          }
         >
           {labels.reset}
         </Button>
-        <Button type="button" size="sm" disabled={!dirty} onClick={() => onApply(draft)}>
+        <div className="flex-1" />
+        {onDiscard && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!dirty}
+            onClick={() => {
+              setDraft(JSON.parse(appliedKey) as Record<string, string | undefined>);
+              onDiscard();
+            }}
+          >
+            {labels.discard ?? englishFilterGroupLabels.discard}
+          </Button>
+        )}
+        <Button
+          type="button"
+          size="sm"
+          disabled={!dirty}
+          onClick={() => (draftFullyCleared ? onReset() : onApply(draft))}
+        >
           {labels.apply}
         </Button>
       </div>

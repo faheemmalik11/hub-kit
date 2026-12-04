@@ -5,3 +5,9 @@ export {
   type FilterFieldOption,
   type FilterFieldsGroupProps,
 } from "./FilterFieldsGroup";
+export {
+  FilterFieldsPopover,
+  englishFilterFieldsPopoverLabels,
+  type FilterFieldsPopoverLabels,
+  type FilterFieldsPopoverProps,
+} from "./FilterFieldsPopover";

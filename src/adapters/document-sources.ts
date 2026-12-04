@@ -138,6 +138,11 @@ export interface DocumentSource {
   secondaryTone?: "default" | "warn" | "danger";
   /** Whose folder the second row names, when it is not the card's own provider. */
   secondaryIcon?: SourceIcon;
+  /** A folder with document history fell out of this source's read list, so this stops being silent. */
+  configHealth?: {
+    droppedFolderCount: number;
+    oldestDroppedSince?: string | null;
+  };
   runs?: SourceRun[];
   /** Live state of a run somebody asked for. Absent where the hub has not wired `askForARun`. */
   runRequest?: SourceRunRequest;
